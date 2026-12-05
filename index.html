@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>แบบทดสอบวัดการคิดวิเคราะห์ เรื่อง สารละลาย ม.4</title>
+<link rel="icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLZ_EDCRyX6fVF5R8aOYQ2C2EhKRSEqj5pycXtMfM_RfqGQHSciUwa9Gal&s=10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0f766e;--teal2:#14b8a6;--soft:#ecfdf9;--ink:#0b1b1a;--sub:#5b6b69;--line:#e4eceb;--bg:#f6f8f8;--card:#fff;--danger:#dc2626;
+--font:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif;--serif:var(--font)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;line-height:1.6;-webkit-font-smoothing:antialiased;position:relative}
+body::before,body::after{content:"";position:fixed;z-index:0;width:520px;height:520px;border-radius:50%;filter:blur(90px);opacity:.35;pointer-events:none;animation:drift 18s ease-in-out infinite alternate}
+body::before{background:#5eead4;top:-160px;right:-120px}
+body::after{background:#7dd3fc;bottom:-200px;left:-160px;animation-delay:-9s}
+@keyframes drift{to{transform:translate(-60px,70px) scale(1.15)}}
+header,main{position:relative;z-index:1}
+button{font:inherit;border:0;border-radius:999px;padding:10px 20px;font-weight:500;font-size:.9rem;cursor:pointer;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:disabled{opacity:.35;cursor:not-allowed;transform:none!important}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.b-primary{background:var(--teal);color:#fff;box-shadow:0 6px 16px rgba(15,118,110,.25)}
+.b-primary::after{content:"";position:absolute;top:0;left:-70%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg)}
+.b-primary:hover:not(:disabled)::after{left:130%;transition:left .6s}
+.b-primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 22px rgba(15,118,110,.32)}
+.b-soft{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.b-soft:hover:not(:disabled){border-color:var(--teal);color:var(--teal);transform:translateY(-2px)}
+.b-red{background:#fef2f2;color:var(--danger);border:1px solid #fecaca}
+.sm{padding:7px 15px;font-size:.84rem}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.72);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--line);padding:12px 24px;padding-top:calc(12px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600}
+.logo-img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid var(--line);background:#fff;flex:none}
+.brand small{font-weight:400;color:var(--sub);font-size:.82rem}
+.acts{display:flex;gap:8px;align-items:center}
+.tag{font-size:.78rem;color:var(--teal);background:var(--soft);border:1px solid #99f6e4;padding:5px 13px;border-radius:999px;font-weight:600}
+main{max-width:1040px;width:100%;margin:0 auto;padding:28px 16px 60px;flex:1}
+.hero-card{position:relative;overflow:hidden;border-radius:28px;padding:42px 38px 76px;margin-bottom:24px;background:rgba(255,255,255,.8);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:0 20px 50px rgba(15,118,110,.08);animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(20px) scale(.985)}to{opacity:1;transform:none}}
+.hero-card>*{position:relative;z-index:2}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:500;color:var(--teal);background:var(--soft);padding:5px 14px;border-radius:999px;margin-bottom:16px}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--teal2);animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(20,184,166,.6)}70%,100%{box-shadow:0 0 0 9px rgba(20,184,166,0)}}
+.hero-card h1{font-size:2.5rem;font-weight:600;line-height:1.25;letter-spacing:-.02em;background:linear-gradient(100deg,var(--ink) 35%,var(--teal) 50%,var(--ink) 65%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}
+.hero-sub{color:var(--sub);margin-top:8px;font-size:1.02rem}
+.meta-chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.chip{font-size:.84rem;background:#fff;border:1px solid var(--line);padding:6px 14px;border-radius:999px;transition:transform .2s,border-color .2s}
+.chip:hover{transform:translateY(-2px);border-color:var(--teal2)}
+.chip strong{color:var(--teal);font-weight:600}
+.instruction-box{margin-top:18px;font-size:.9rem;color:var(--sub);max-width:none;padding-right:0}
+.instruction-box strong{color:var(--ink)}
+.beaker{position:absolute;right:48px;top:34px;width:150px;z-index:1;opacity:.9;animation:float 5s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-10px) rotate(3deg)}}
+.waves{position:absolute;left:0;right:0;bottom:0;height:70px;z-index:1}
+.waves svg{position:absolute;bottom:0;width:200%;height:100%;animation:wave 12s linear infinite;opacity:.09}
+.waves svg+svg{animation-duration:18s;animation-direction:reverse;opacity:.06}
+@keyframes wave{to{transform:translateX(-50%)}}
+.bubbles{position:absolute;inset:0;z-index:1;pointer-events:none}
+.bubbles b{position:absolute;bottom:-20px;border-radius:50%;border:1.5px solid rgba(20,184,166,.45);background:rgba(94,234,212,.12);animation:up linear infinite}
+@keyframes up{to{transform:translateY(-420px) translateX(14px);opacity:0}}
+.viewer-wrap{background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:28px;padding:22px;box-shadow:0 20px 50px rgba(15,118,110,.07)}
+.stage{position:relative;background-color:#eef3f2;background-image:radial-gradient(#cfdcda 1px,transparent 1px);background-size:18px 18px;border-radius:20px;padding:30px;display:flex;justify-content:center;align-items:center;min-height:440px;perspective:1600px;overflow:hidden}
+.spread{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:840px;background:#fff;border-radius:10px;box-shadow:0 2px 6px rgba(11,27,26,.06),0 24px 50px rgba(11,27,26,.16);overflow:hidden}
+.spread.single{grid-template-columns:1fr;max-width:440px}
+.spread.fwd{animation:flipF .55s cubic-bezier(.3,.7,.2,1)}
+.spread.back{animation:flipB .55s cubic-bezier(.3,.7,.2,1)}
+@keyframes flipF{from{opacity:0;transform:rotateY(-22deg) translateX(40px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes flipB{from{opacity:0;transform:rotateY(22deg) translateX(-40px) scale(.96)}to{opacity:1;transform:none}}
+.page{aspect-ratio:3/4;display:flex;flex-direction:column;padding:10px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;min-width:0;background:#fff}
+.page.l{border-right:1px solid var(--line);box-shadow:inset -16px 0 20px -16px rgba(0,0,0,.2)}
+.page.r{box-shadow:inset 16px 0 20px -16px rgba(0,0,0,.2)}
+.spread.single .page{box-shadow:none}
+.img-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#f6f8f8;border-radius:6px;overflow:hidden}
+.img-wrap img{max-width:100%;max-height:100%;object-fit:contain;opacity:0;transition:opacity .35s}
+.img-wrap img.ok{opacity:1}
+.foot{display:flex;justify-content:center;margin-top:6px;font-size:.76rem;color:var(--sub);font-weight:500}
+.blank{flex:1;display:flex;align-items:center;justify-content:center;color:var(--sub)}
+.empty{color:var(--sub);text-align:center;padding:40px 20px}
+.skel{width:100%;max-width:840px;aspect-ratio:3/2;border-radius:10px;background:linear-gradient(90deg,#e4eceb 25%,#f3f7f6 50%,#e4eceb 75%);background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.progress{height:5px;background:var(--line);margin-top:20px;border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--teal2));border-radius:99px;transition:width .45s ease}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.pos{font-weight:600;font-size:1rem}.pos span{color:var(--sub);font-weight:400;font-size:.86rem;margin-left:8px}
+.nav{display:flex;gap:8px}
+.thumbs{display:flex;gap:10px;overflow-x:auto;margin-top:16px;padding:6px 4px 12px;scrollbar-width:thin}
+.thumb{flex:none;width:54px;height:72px;border-radius:10px;border:2px solid transparent;padding:0;background:#e8f0ef;overflow:hidden;opacity:.5;transition:all .2s}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.on{border-color:var(--teal);opacity:1;transform:translateY(-4px);box-shadow:0 8px 16px rgba(15,118,110,.25)}
+.thumb:hover{opacity:1}
+.teacher{display:none;margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:24px;box-shadow:0 20px 50px rgba(15,118,110,.07)}
+.teacher.show{display:block;animation:rise .5s both}
+.teacher-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+.teacher h2{font-size:1.1rem;font-weight:600}
+.up{display:grid;grid-template-columns:1fr 1.2fr auto;gap:12px;align-items:end;padding:18px;border-radius:18px;background:#f6f8f8;border:1px dashed #99f6e4;margin-bottom:16px}
+label{display:block;font-size:.82rem;font-weight:500;color:var(--sub);margin-bottom:6px}
+input[type=text],input[type=password],input[type=file]{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:.9rem;background:#fff;color:var(--ink)}
+input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,118,110,.15)}
+.status{margin-top:6px;font-size:.88rem;min-height:1.3em;color:var(--sub);font-weight:500}
+.status.err{color:var(--danger)}.status.ok{color:#15803d}
+.list{display:flex;flex-direction:column;margin-top:12px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line);border-radius:12px}
+.item:hover{background:#f6f8f8}.item:last-child{border-bottom:0}
+.item div{display:flex;align-items:center;gap:12px;min-width:0}
+.item img{width:38px;height:50px;object-fit:cover;border-radius:6px;flex:none;border:1px solid var(--line)}
+.item span{font-size:.92rem;font-weight:500}
+.backdrop{position:fixed;inset:0;background:rgba(11,27,26,.4);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.backdrop.open{display:flex}
+.backdrop.open .modal{animation:rise .35s both}
+.modal{background:#fff;padding:28px;border-radius:24px;width:100%;max-width:360px;box-shadow:0 30px 70px rgba(0,0,0,.2);border:1px solid var(--line)}
+.modal h3{font-size:1.1rem;font-weight:600;margin-bottom:16px}
+.modal .acts{justify-content:flex-end;margin-top:18px}
+.stage:fullscreen{border-radius:0;padding:12px}
+.stage:fullscreen .spread{max-width:min(1100px,calc((100vh - 24px) * 1.5))}
+.stage:fullscreen .spread.single{max-width:calc((100vh - 24px) * .75)}
+@media(max-width:720px){
+main{padding-top:18px}
+.hero-card{padding:28px 22px 66px}.hero-card h1{font-size:1.65rem}.beaker{display:none}
+.viewer-wrap{padding:14px}
+.stage{padding:12px;min-height:300px;border-radius:14px}
+.up{grid-template-columns:1fr}
+.nav{width:100%}.nav button{flex:1}
+header{padding-left:16px;padding-right:16px}.brand small{display:none}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img class="logo-img" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLZ_EDCRyX6fVF5R8aOYQ2C2EhKRSEqj5pycXtMfM_RfqGQHSciUwa9Gal&s=10" alt="โลโก้">
+    <span>Chemistry Exam <small>สารละลาย</small></span>
+  </div>
+  <div class="acts">
+    <button class="b-soft sm" id="refreshBtn">รีเฟรช</button>
+    <span id="badge" class="tag" hidden>โหมดครู</span>
+    <button class="b-primary sm" id="loginBtn">เข้าสู่ระบบครู</button>
+    <button class="b-soft sm" id="logoutBtn" hidden>ออกจากระบบ</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero-card">
+    <div class="bubbles" id="bubbles" aria-hidden="true"></div>
+    <svg class="beaker" viewBox="0 0 120 150" aria-hidden="true"><defs><linearGradient id="lq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs><path d="M30 14h60M38 14v34L14 120a14 14 0 0 0 13 20h66a14 14 0 0 0 13-20L82 48V14" fill="#fff" fill-opacity=".6" stroke="#0f766e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 96q18-10 36 0t36 0l10 24a10 10 0 0 1-9 14H29a10 10 0 0 1-9-14z" fill="url(#lq)" opacity=".85"/><circle cx="50" cy="84" r="4" fill="#5eead4"/><circle cx="70" cy="72" r="3" fill="#99f6e4"/><circle cx="62" cy="58" r="2.5" fill="#5eead4"/></svg><div class="pill"><i></i> แบบทดสอบออนไลน์ เคมี ม.4</div>
+    <h1>แบบทดสอบวัดการคิดวิเคราะห์</h1>
+    <div class="hero-sub">เรื่อง สารละลาย ระดับชั้นมัธยมศึกษาปีที่ 4</div>
+    <div class="meta-chips">
+      <span class="chip">รูปแบบ <strong>ปรนัย 4 ตัวเลือก</strong></span>
+      <span class="chip">จำนวน <strong>60 ข้อ</strong></span>
+      <span class="chip">คะแนนเต็ม <strong>60 คะแนน</strong> (ข้อละ 1 คะแนน)</span>
+    </div>
+    <div class="instruction-box"><strong>คำชี้แจง:</strong> แบบทดสอบฉบับนี้เป็นแบบปรนัย 4 ตัวเลือก จำนวน 60 ข้อ ข้อละ 1 คะแนน ให้นักเรียนเลือกตอบคำถามที่ถูกต้องที่สุดเพียงข้อเดียว</div>
+    <div class="waves" aria-hidden="true">
+      <svg viewBox="0 0 1200 64" preserveAspectRatio="none"><path d="M0 32 Q150 0 300 32 T600 32 T900 32 T1200 32 V64 H0Z" fill="#0f766e"/></svg>
+      <svg viewBox="0 0 1200 64" preserveAspectRatio="none"><path d="M0 40 Q150 12 300 40 T600 40 T900 40 T1200 40 V64 H0Z" fill="#0f766e"/></svg>
+    </div>
+  </section>
+
+  <section class="viewer-wrap" aria-label="หน้าแบบทดสอบ">
+    <div class="stage" id="stage"><div class="skel"></div></div>
+    <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+    <div class="controls">
+      <div class="pos"><b id="label">หน้า -</b><span id="count"></span></div>
+      <div class="nav">
+        <button class="b-soft" id="prev">ก่อนหน้า</button>
+        <button class="b-primary" id="next">ถัดไป</button>
+        <button class="b-soft" id="fs">เต็มจอ</button>
+      </div>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+
+  <section class="teacher" id="teacher">
+    <div class="teacher-head">
+      <h2>จัดการหน้าแบบทดสอบ</h2>
+      <span class="tag">อัปโหลดได้หลายไฟล์พร้อมกัน</span>
+    </div>
+    <div class="up">
+      <div>
+        <label for="tTitle">ชื่อหน้า / คำนำหน้า (เว้นว่างได้ ใช้เก็บในระบบเท่านั้น)</label>
+        <input type="text" id="tTitle" placeholder="เช่น หน้า หรือ ข้อ 1-5">
+      </div>
+      <div>
+        <label for="tFile">เลือกรูปภาพแนวตั้ง (JPG / PNG)</label>
+        <input type="file" id="tFile" accept="image/*" multiple>
+      </div>
+      <button class="b-primary" id="uploadBtn">อัปโหลด</button>
+    </div>
+    <div id="upStatus" class="status" role="status"></div>
+    <div class="list" id="list"></div>
+  </section>
+</main>
+
+<div class="backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal">
+    <h3 id="mTitle">เข้าสู่ระบบสำหรับครู</h3>
+    <label for="pw">รหัสผ่าน</label>
+    <input type="password" id="pw" autocomplete="current-password">
+    <div id="loginErr" class="status err" role="alert"></div>
+    <div class="acts">
+      <button class="b-soft" id="cancelLogin">ยกเลิก</button>
+      <button class="b-primary" id="okLogin">เข้าสู่ระบบ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyeEQfuxABzCGfOiY62d1TYsObph-AusRhLfvcbjppYsKrngDmn1DGaNmrJMR95mJxt/exec';
+const CACHE_KEY = 'solution-exam-slides-v1';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mq = matchMedia('(max-width:720px)');
+
+let slides = [], idx = 0, password = null, busy = false, dir = 0;
+const perView = () => mq.matches ? 1 : 2;
+
+// ฟองอากาศในส่วนหัว
+(function(){
+  const el = $('bubbles'); let h = '';
+  for (let i = 0; i < 16; i++){
+    const s = 6 + Math.random()*16;
+    h += `<b style="left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${6+Math.random()*8}s;animation-delay:${-Math.random()*10}s"></b>`;
+  }
+  el.innerHTML = h;
+})();
+
+function readCache(){ try { return JSON.parse(sessionStorage.getItem(CACHE_KEY)); } catch { return null; } }
+function writeCache(d){ try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch {} }
+
+async function api(payload){
+  const res = await fetch(GAS_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  return res.json();
+}
+
+async function loadSlides(){
+  const cached = readCache();
+  if (cached && !slides.length) { slides = cached; render(); }
+  try {
+    const res = await fetch(GAS_API_URL);
+    const r = await res.json();
+    if (r.status !== 'success') throw new Error(r.message || 'unknown');
+    slides = r.data || [];
+    writeCache(slides);
+    clamp(); render(); renderList();
+  } catch (e) {
+    if (!slides.length) $('stage').innerHTML = '<div class="empty">เชื่อมต่อไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดรีเฟรช</div>';
+  }
+}
+
+function clamp(){
+  const n = perView();
+  idx = Math.max(0, Math.min(idx, Math.max(0, slides.length - 1)));
+  idx -= idx % n;
+}
+
+function pageHtml(s, side, num){
+  if (!s) return `<div class="page ${side}" data-go="${side==='l'?-1:1}"><div class="blank">สิ้นสุดแบบทดสอบ</div></div>`;
+  return `<div class="page ${side}" data-go="${side==='l'?-1:1}">
+    <div class="img-wrap"><img src="${esc(s.image_url)}" alt="หน้า ${num}" decoding="async" ${num>2?'loading="lazy"':''} onload="this.classList.add('ok')" onerror="this.alt='โหลดรูปไม่สำเร็จ'"></div>
+    <div class="foot">${num}</div>
+  </div>`;
+}
+
+function render(){
+  const n = perView();
+  const stage = $('stage');
+  if (!slides.length){
+    stage.innerHTML = '<div class="empty">ยังไม่มีหน้าแบบทดสอบในระบบ</div>';
+    $('label').textContent = 'หน้า -'; $('count').textContent = '';
+    $('thumbs').innerHTML = ''; $('bar').style.width = '0';
+    $('prev').disabled = $('next').disabled = true; return;
+  }
+  clamp();
+  const a = slides[idx], b = n === 2 ? slides[idx+1] : null;
+  const anim = dir > 0 ? 'fwd' : dir < 0 ? 'back' : '';
+  stage.innerHTML = `<div class="spread ${anim} ${n===1?'single':''}">` +
+    pageHtml(a, 'l', idx+1) + (n === 2 ? pageHtml(b, 'r', idx+2) : '') + '</div>';
+  dir = 0;
+
+  const last = Math.min(idx + n, slides.length);
+  $('label').textContent = n === 2 && b ? `หน้า ${idx+1}–${idx+2}` : `หน้า ${idx+1}`;
+  $('count').textContent = `จากทั้งหมด ${slides.length} หน้า`;
+  $('bar').style.width = (last / slides.length * 100) + '%';
+  $('prev').disabled = idx === 0;
+  $('next').disabled = idx + n >= slides.length;
+  renderThumbs(n);
+  preload(idx + n, n * 2);
+}
+
+function renderThumbs(n){
+  const el = $('thumbs');
+  if (el.childElementCount !== slides.length){
+    el.innerHTML = slides.map((s,i) =>
+      `<button class="thumb" data-i="${i}" aria-label="ไปหน้า ${i+1}"><img src="${esc(s.image_url)}" alt="" loading="lazy" decoding="async"></button>`).join('');
+  }
+  let active;
+  el.querySelectorAll('.thumb').forEach((t,i) => {
+    const on = i >= idx && i < idx + n;
+    t.classList.toggle('on', on);
+    if (on && !active) active = t;
+  });
+  if (active) el.scrollTo({ left: active.offsetLeft - el.clientWidth/2 + 27, behavior:'smooth' });
+}
+
+const warmed = new Set();
+function preload(from, count){
+  for (let i = from; i < from + count && i < slides.length; i++){
+    const u = slides[i].image_url;
+    if (u && !warmed.has(u)){ warmed.add(u); new Image().src = u; }
+  }
+}
+
+function go(d){
+  const n = perView(), next = idx + d * n;
+  if (next < 0 || next >= slides.length) return;
+  dir = d; idx = next; render();
+}
+
+function setTeacher(on){
+  $('teacher').classList.toggle('show', on);
+  $('badge').hidden = $('logoutBtn').hidden = !on;
+  $('loginBtn').hidden = on;
+  if (on) renderList();
+}
+
+function renderList(){
+  if (!password) return;
+  $('list').innerHTML = slides.length ? slides.map((s,i) => `
+    <div class="item"><div><img src="${esc(s.image_url)}" alt="" loading="lazy"><span>หน้า ${i+1}</span></div>
+    <button class="b-red sm" data-del="${esc(s.id ?? i)}">ลบ</button></div>`).join('')
+    : '<div class="empty" style="padding:16px;color:var(--sub)">ยังไม่มีหน้า อัปโหลดหน้าแรกได้เลย</div>';
+}
+
+function status(msg, cls=''){ const el = $('upStatus'); el.textContent = msg; el.className = 'status ' + cls; }
+
+async function compress(file){
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => res(String(fr.result).split(',')[1]);
+    fr.onerror = rej; fr.readAsDataURL(blob);
+  });
+}
+
+async function upload(){
+  if (busy) return;
+  const baseTitle = $('tTitle').value.trim();
+  const files = Array.from($('tFile').files).sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
+  );
+  if (!files.length) return status('กรุณาเลือกรูปภาพอย่างน้อย 1 รูป', 'err');
+
+  busy = true;
+  $('uploadBtn').disabled = true;
+  let successCount = 0;
+  let failedFiles = [];
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    const cleanName = file.name.replace(/\.[^/.]+$/, '');
+    const title = baseTitle
+      ? (files.length > 1 ? `${baseTitle} (${i + 1})` : baseTitle)
+      : cleanName;
+
+    status(`กำลังย่อและอัปโหลดรูปที่ ${i + 1} / ${files.length} (${file.name})...`);
+    try {
+      const base64 = await compress(file);
+      const r = await api({
+        action: 'upload', password, title,
+        fileName: cleanName + '.jpg', mimeType: 'image/jpeg',
+        imageBase64: base64, data: base64
+      });
+      if (r.status !== 'success') throw new Error(r.message);
+      successCount++;
+    } catch (e) {
+      failedFiles.push(`${file.name}: ${e.message || 'ผิดพลาด'}`);
+    }
+  }
+
+  $('tTitle').value = '';
+  $('tFile').value = '';
+  await loadSlides();
+
+  if (failedFiles.length === 0) status(`อัปโหลดสำเร็จทั้งหมด ${successCount} รูป`, 'ok');
+  else status(`สำเร็จ ${successCount}/${files.length} รูป (ล้มเหลว: ${failedFiles.join(' | ')})`, 'err');
+
+  busy = false;
+  $('uploadBtn').disabled = false;
+}
+
+async function del(id){
+  if (!confirm('ลบหน้านี้ใช่หรือไม่?')) return;
+  try {
+    const r = await api({ action:'delete', password, id });
+    if (r.status !== 'success') throw new Error(r.message);
+    await loadSlides();
+  } catch (e) { status('ลบไม่สำเร็จ: ' + (e.message || ''), 'err'); }
+}
+
+function openModal(){ $('loginErr').textContent=''; $('pw').value=''; $('modal').classList.add('open'); $('pw').focus(); }
+function closeModal(){ $('modal').classList.remove('open'); }
+async function login(){
+  const pw = $('pw').value; if (!pw) return;
+  $('okLogin').disabled = true; $('loginErr').textContent = '';
+  try {
+    const r = await api({ action:'login', password: pw });
+    if (r.status !== 'success') throw new Error();
+    password = pw; closeModal(); setTeacher(true);
+  } catch { $('loginErr').textContent = 'รหัสผ่านไม่ถูกต้อง หรือเชื่อมต่อไม่ได้'; }
+  $('okLogin').disabled = false;
+}
+
+$('refreshBtn').onclick = loadSlides;
+$('prev').onclick = () => go(-1);
+$('next').onclick = () => go(1);
+$('loginBtn').onclick = openModal;
+$('cancelLogin').onclick = closeModal;
+$('okLogin').onclick = login;
+$('logoutBtn').onclick = () => { password = null; setTeacher(false); };
+$('uploadBtn').onclick = upload;
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+$('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
+$('stage').addEventListener('click', e => { const p = e.target.closest('[data-go]'); if (p) go(+p.dataset.go); });
+$('thumbs').addEventListener('click', e => { const t = e.target.closest('.thumb'); if (t){ const i = +t.dataset.i; dir = i >= idx ? 1 : -1; idx = i; render(); } });
+$('list').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) del(b.dataset.del); });
+$('fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen?.();
+
+addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowRight') go(1);
+  if (e.key === 'ArrowLeft') go(-1);
+  if (e.key === 'Escape') closeModal();
+});
+
+let sx = null;
+$('stage').addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive:true });
+$('stage').addEventListener('touchend', e => {
+  if (sx === null) return;
+  const dx = e.changedTouches[0].clientX - sx; sx = null;
+  if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+}, { passive:true });
+
+mq.addEventListener('change', render);
+loadSlides();
+</script>
+</body>
+</html>
