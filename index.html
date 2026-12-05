@@ -115,10 +115,15 @@ input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,1
 .modal h3{font-size:1.1rem;font-weight:600;margin-bottom:16px}
 .modal .acts{justify-content:flex-end;margin-top:18px}
 .zoombar{display:none}
-.stage:fullscreen{border-radius:0;padding:12px;overflow:auto;perspective:none;--z:1}
-.stage:fullscreen .spread{margin:auto;flex:none;max-width:none;width:calc(min(1100px,(100vh - 24px) * 1.5,100vw - 24px) * var(--z))}
-.stage:fullscreen .spread.single{width:calc(min((100vh - 24px) * .75,100vw - 24px) * var(--z))}
-.stage:fullscreen .zoombar{display:flex;position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;align-items:center;gap:4px;padding:6px;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:999px;box-shadow:0 12px 30px rgba(11,27,26,.2)}
+.stage{--h:100vh}
+@supports(height:100dvh){.stage{--h:100dvh}}
+.stage.pfs{position:fixed;inset:0;z-index:100;border-radius:0;min-height:0;padding:12px;padding-top:calc(12px + env(safe-area-inset-top,0px));overflow:auto;perspective:none;--z:1;background-color:#eef3f2;-webkit-overflow-scrolling:touch}
+.viewer-wrap:has(.pfs){backdrop-filter:none;-webkit-backdrop-filter:none}
+body.noscroll{overflow:hidden}
+body.noscroll header{display:none}
+.stage.pfs .spread{margin:auto;flex:none;max-width:none;width:calc(min(1100px,(var(--h) - 24px) * 1.5,100vw - 24px) * var(--z))}
+.stage.pfs .spread.single{width:calc(min((var(--h) - 24px) * .75,100vw - 24px) * var(--z))}
+.stage.pfs .zoombar{display:flex;position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;align-items:center;gap:4px;padding:6px;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:999px;box-shadow:0 12px 30px rgba(11,27,26,.2)}
 .zoombar button{width:38px;height:38px;padding:0;font-size:1.25rem;background:transparent;color:var(--ink)}
 .zoombar button:hover:not(:disabled){background:var(--soft);color:var(--teal)}
 .zoombar .rs{width:auto;padding:0 14px;font-size:.82rem}
@@ -457,19 +462,40 @@ function setZoom(z){
 $('zIn').onclick = e => { e.stopPropagation(); setZoom(zoom + .25); };
 $('zOut').onclick = e => { e.stopPropagation(); setZoom(zoom - .25); };
 $('zReset').onclick = e => { e.stopPropagation(); setZoom(1); };
-$('zExit').onclick = e => { e.stopPropagation(); document.fullscreenElement && document.exitFullscreen(); };
+$('zExit').onclick = e => { e.stopPropagation(); exitFS(); };
 $('zoombar').addEventListener('click', e => e.stopPropagation());
-document.addEventListener('fullscreenchange', () => setZoom(1));
+let pseudo = false;
+const nativeFS = () => document.fullscreenElement || document.webkitFullscreenElement;
+const isFS = () => $('stage').classList.contains('pfs');
+function syncFS(){
+  if (!nativeFS() && !pseudo){ $('stage').classList.remove('pfs'); document.body.classList.remove('noscroll'); }
+  setZoom(1);
+}
+async function enterFS(){
+  const st = $('stage'), req = st.requestFullscreen || st.webkitRequestFullscreen;
+  st.classList.add('pfs'); document.body.classList.add('noscroll');
+  if (req){
+    try { await req.call(st); pseudo = false; setZoom(1); return; } catch {}
+  }
+  pseudo = true; setZoom(1);   // อุปกรณ์ที่ไม่รองรับ (เช่น iPhone) ใช้โหมดเต็มหน้าจอจำลอง
+}
+function exitFS(){
+  pseudo = false;
+  if (nativeFS()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  syncFS();
+}
+document.addEventListener('fullscreenchange', syncFS);
+document.addEventListener('webkitfullscreenchange', syncFS);
 setZoom(1);
-$('fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen?.();
+$('fs').onclick = () => isFS() ? exitFS() : enterFS();
 
 addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
-  if (document.fullscreenElement && (e.key === '+' || e.key === '=')) setZoom(zoom + .25);
-  if (document.fullscreenElement && (e.key === '-' || e.key === '_')) setZoom(zoom - .25);
+  if (isFS() && (e.key === '+' || e.key === '=')) setZoom(zoom + .25);
+  if (isFS() && (e.key === '-' || e.key === '_')) setZoom(zoom - .25);
   if (e.key === 'ArrowRight') go(1);
   if (e.key === 'ArrowLeft') go(-1);
-  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Escape'){ closeModal(); if (isFS()) exitFS(); }
 });
 
 let sx = null;
