@@ -114,9 +114,18 @@ input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,1
 .modal{background:#fff;padding:28px;border-radius:24px;width:100%;max-width:360px;box-shadow:0 30px 70px rgba(0,0,0,.2);border:1px solid var(--line)}
 .modal h3{font-size:1.1rem;font-weight:600;margin-bottom:16px}
 .modal .acts{justify-content:flex-end;margin-top:18px}
-.stage:fullscreen{border-radius:0;padding:12px}
-.stage:fullscreen .spread{max-width:min(1100px,calc((100vh - 24px) * 1.5))}
-.stage:fullscreen .spread.single{max-width:calc((100vh - 24px) * .75)}
+.zoombar{display:none}
+.stage:fullscreen{border-radius:0;padding:12px;overflow:auto;perspective:none;--z:1}
+.stage:fullscreen .spread{margin:auto;flex:none;max-width:none;width:calc(min(1100px,(100vh - 24px) * 1.5,100vw - 24px) * var(--z))}
+.stage:fullscreen .spread.single{width:calc(min((100vh - 24px) * .75,100vw - 24px) * var(--z))}
+.stage:fullscreen .zoombar{display:flex;position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;align-items:center;gap:4px;padding:6px;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:999px;box-shadow:0 12px 30px rgba(11,27,26,.2)}
+.zoombar button{width:38px;height:38px;padding:0;font-size:1.25rem;background:transparent;color:var(--ink)}
+.zoombar button:hover:not(:disabled){background:var(--soft);color:var(--teal)}
+.zoombar .rs{width:auto;padding:0 14px;font-size:.82rem}
+.zoombar .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.zoombar .ex{color:var(--danger)}
+.zoombar .ex:hover:not(:disabled){background:#fef2f2;color:var(--danger)}
+.zoombar span{min-width:52px;text-align:center;font-weight:600;font-size:.88rem}
 @media(max-width:720px){
 main{padding-top:18px}
 .hero-card{padding:28px 22px 66px}.hero-card h1{font-size:1.65rem}.beaker{display:none}
@@ -162,7 +171,7 @@ header{padding-left:16px;padding-right:16px}.brand small{display:none}}
   </section>
 
   <section class="viewer-wrap" aria-label="หน้าแบบทดสอบ">
-    <div class="stage" id="stage"><div class="skel"></div></div>
+    <div class="stage" id="stage"><div id="view" style="display:contents"><div class="skel"></div></div><div class="zoombar" id="zoombar" role="toolbar" aria-label="ย่อขยาย"><button id="zOut" aria-label="ย่อ">−</button><span id="zVal">100%</span><button id="zIn" aria-label="ขยาย">+</button><button id="zReset" class="rs">รีเซ็ต</button><i class="sep"></i><button id="zExit" class="rs ex" aria-label="ออกจากเต็มจอ">✕ ออก</button></div></div>
     <div class="progress" aria-hidden="true"><i id="bar"></i></div>
     <div class="controls">
       <div class="pos"><b id="label">หน้า -</b><span id="count"></span></div>
@@ -253,7 +262,7 @@ async function loadSlides(){
     writeCache(slides);
     clamp(); render(); renderList();
   } catch (e) {
-    if (!slides.length) $('stage').innerHTML = '<div class="empty">เชื่อมต่อไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดรีเฟรช</div>';
+    if (!slides.length) $('view').innerHTML = '<div class="empty">เชื่อมต่อไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดรีเฟรช</div>';
   }
 }
 
@@ -273,7 +282,7 @@ function pageHtml(s, side, num){
 
 function render(){
   const n = perView();
-  const stage = $('stage');
+  const stage = $('view');
   if (!slides.length){
     stage.innerHTML = '<div class="empty">ยังไม่มีหน้าแบบทดสอบในระบบ</div>';
     $('label').textContent = 'หน้า -'; $('count').textContent = '';
@@ -435,13 +444,29 @@ $('logoutBtn').onclick = () => { password = null; setTeacher(false); };
 $('uploadBtn').onclick = upload;
 $('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
 $('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
-$('stage').addEventListener('click', e => { const p = e.target.closest('[data-go]'); if (p) go(+p.dataset.go); });
+$('stage').addEventListener('click', e => { if (e.target.closest('#zoombar')) return; const p = e.target.closest('[data-go]'); if (p) go(+p.dataset.go); });
 $('thumbs').addEventListener('click', e => { const t = e.target.closest('.thumb'); if (t){ const i = +t.dataset.i; dir = i >= idx ? 1 : -1; idx = i; render(); } });
 $('list').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) del(b.dataset.del); });
+let zoom = 1;
+function setZoom(z){
+  zoom = Math.max(1, Math.min(3, Math.round(z * 100) / 100));
+  $('stage').style.setProperty('--z', zoom);
+  $('zVal').textContent = Math.round(zoom * 100) + '%';
+  $('zOut').disabled = zoom <= 1; $('zIn').disabled = zoom >= 3; $('zReset').disabled = zoom === 1;
+}
+$('zIn').onclick = e => { e.stopPropagation(); setZoom(zoom + .25); };
+$('zOut').onclick = e => { e.stopPropagation(); setZoom(zoom - .25); };
+$('zReset').onclick = e => { e.stopPropagation(); setZoom(1); };
+$('zExit').onclick = e => { e.stopPropagation(); document.fullscreenElement && document.exitFullscreen(); };
+$('zoombar').addEventListener('click', e => e.stopPropagation());
+document.addEventListener('fullscreenchange', () => setZoom(1));
+setZoom(1);
 $('fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen?.();
 
 addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (document.fullscreenElement && (e.key === '+' || e.key === '=')) setZoom(zoom + .25);
+  if (document.fullscreenElement && (e.key === '-' || e.key === '_')) setZoom(zoom - .25);
   if (e.key === 'ArrowRight') go(1);
   if (e.key === 'ArrowLeft') go(-1);
   if (e.key === 'Escape') closeModal();
@@ -452,7 +477,7 @@ $('stage').addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {
 $('stage').addEventListener('touchend', e => {
   if (sx === null) return;
   const dx = e.changedTouches[0].clientX - sx; sx = null;
-  if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+  if (zoom === 1 && Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
 }, { passive:true });
 
 mq.addEventListener('change', render);
