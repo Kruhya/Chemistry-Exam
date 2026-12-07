@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>แบบทดสอบวัดการคิดวิเคราะห์ เรื่อง สารละลาย ม.4</title>
+<title>ชุดข้อสอบ เคมี ม.4 เรื่อง สารละลาย</title>
 <link rel="icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLZ_EDCRyX6fVF5R8aOYQ2C2EhKRSEqj5pycXtMfM_RfqGQHSciUwa9Gal&s=10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,7 +51,7 @@ main{max-width:1040px;width:100%;margin:0 auto;padding:28px 16px 60px;flex:1}
 .chip{font-size:.84rem;background:#fff;border:1px solid var(--line);padding:6px 14px;border-radius:999px;transition:transform .2s,border-color .2s}
 .chip:hover{transform:translateY(-2px);border-color:var(--teal2)}
 .chip strong{color:var(--teal);font-weight:600}
-.instruction-box{margin-top:18px;font-size:.9rem;color:var(--sub);max-width:none;padding-right:0}
+.instruction-box{margin-top:18px;font-size:.9rem;color:var(--sub);max-width:none;padding-right:0;line-height:1.8}
 .instruction-box strong{color:var(--ink)}
 .beaker{position:absolute;right:48px;top:34px;width:150px;z-index:1;opacity:.9;animation:float 5s ease-in-out infinite alternate}
 @keyframes float{to{transform:translateY(-10px) rotate(3deg)}}
@@ -62,6 +62,22 @@ main{max-width:1040px;width:100%;margin:0 auto;padding:28px 16px 60px;flex:1}
 .bubbles{position:absolute;inset:0;z-index:1;pointer-events:none}
 .bubbles b{position:absolute;bottom:-20px;border-radius:50%;border:1.5px solid rgba(20,184,166,.45);background:rgba(94,234,212,.12);animation:up linear infinite}
 @keyframes up{to{transform:translateY(-420px) translateX(14px);opacity:0}}
+/* ===== หน้าเลือกชุดข้อสอบ ===== */
+.home-head{text-align:center;margin:18px 0 28px;animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.home-head h1{font-size:2.1rem;font-weight:600;letter-spacing:-.02em;margin-top:4px}
+.home-head p{color:var(--sub);margin-top:6px}
+.exam-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.exam-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;border-radius:28px;padding:30px 28px;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:0 20px 50px rgba(15,118,110,.08);color:var(--ink);font-weight:400;animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+.exam-card:nth-child(2){animation-delay:.1s}
+.exam-card:hover{transform:translateY(-5px);border-color:var(--teal2);box-shadow:0 26px 56px rgba(15,118,110,.16)}
+.exam-card .no{width:42px;height:42px;border-radius:14px;background:var(--soft);color:var(--teal);font-weight:600;display:flex;align-items:center;justify-content:center;border:1px solid #99f6e4}
+.exam-card h2{font-size:1.3rem;font-weight:600;line-height:1.35}
+.exam-card .s{color:var(--sub);font-size:.94rem}
+.exam-card .chips{display:flex;gap:8px;flex-wrap:wrap}
+.exam-card .go{align-self:center;margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:180px;padding:9px 26px;border:1.5px solid var(--teal);border-radius:999px;background:#fff;color:var(--teal);font-weight:600;font-size:.94rem;transition:background .2s,color .2s}
+.exam-card:hover .go{background:var(--teal);color:#fff}
+.exam-card .chips{margin-bottom:10px}
+/* ===== ตัวอ่านข้อสอบ ===== */
 .viewer-wrap{background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:28px;padding:22px;box-shadow:0 20px 50px rgba(15,118,110,.07)}
 .stage{position:relative;background-color:#eef3f2;background-image:radial-gradient(#cfdcda 1px,transparent 1px);background-size:18px 18px;border-radius:20px;padding:30px;display:flex;justify-content:center;align-items:center;min-height:440px;perspective:1600px;overflow:hidden}
 .spread{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:840px;background:#fff;border-radius:10px;box-shadow:0 2px 6px rgba(11,27,26,.06),0 24px 50px rgba(11,27,26,.16);overflow:hidden}
@@ -134,6 +150,7 @@ body.noscroll header{display:none}
 @media(max-width:720px){
 main{padding-top:18px}
 .hero-card{padding:28px 22px 66px}.hero-card h1{font-size:1.65rem}.beaker{display:none}
+.exam-grid{grid-template-columns:1fr}.home-head h1{font-size:1.6rem}
 .viewer-wrap{padding:14px}
 .stage{padding:12px;min-height:300px;border-radius:14px}
 .up{grid-template-columns:1fr}
@@ -150,7 +167,8 @@ header{padding-left:16px;padding-right:16px}.brand small{display:none}}
     <span>Chemistry Exam <small>สารละลาย</small></span>
   </div>
   <div class="acts">
-    <button class="b-soft sm" id="refreshBtn">รีเฟรช</button>
+    <button class="b-soft sm" id="homeBtn" hidden>← ชุดข้อสอบ</button>
+    <button class="b-soft sm" id="refreshBtn" hidden>รีเฟรช</button>
     <span id="badge" class="tag" hidden>โหมดครู</span>
     <button class="b-primary sm" id="loginBtn">เข้าสู่ระบบครู</button>
     <button class="b-soft sm" id="logoutBtn" hidden>ออกจากระบบ</button>
@@ -158,56 +176,66 @@ header{padding-left:16px;padding-right:16px}.brand small{display:none}}
 </header>
 
 <main>
-  <section class="hero-card">
-    <div class="bubbles" id="bubbles" aria-hidden="true"></div>
-    <svg class="beaker" viewBox="0 0 120 150" aria-hidden="true"><defs><linearGradient id="lq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs><path d="M30 14h60M38 14v34L14 120a14 14 0 0 0 13 20h66a14 14 0 0 0 13-20L82 48V14" fill="#fff" fill-opacity=".6" stroke="#0f766e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 96q18-10 36 0t36 0l10 24a10 10 0 0 1-9 14H29a10 10 0 0 1-9-14z" fill="url(#lq)" opacity=".85"/><circle cx="50" cy="84" r="4" fill="#5eead4"/><circle cx="70" cy="72" r="3" fill="#99f6e4"/><circle cx="62" cy="58" r="2.5" fill="#5eead4"/></svg><div class="pill"><i></i> แบบทดสอบออนไลน์ เคมี ม.4</div>
-    <h1>แบบทดสอบวัดการคิดวิเคราะห์</h1>
-    <div class="hero-sub">เรื่อง สารละลาย ระดับชั้นมัธยมศึกษาปีที่ 4</div>
-    <div class="meta-chips">
-      <span class="chip">รูปแบบ <strong>ปรนัย 4 ตัวเลือก</strong></span>
-      <span class="chip">จำนวน <strong>60 ข้อ</strong></span>
-      <span class="chip">คะแนนเต็ม <strong>60 คะแนน</strong> (ข้อละ 1 คะแนน)</span>
+  <!-- หน้าเลือกชุดข้อสอบ -->
+  <section id="home">
+    <div class="home-head">
+      <div class="pill"><i></i> เคมี ม.4 เรื่อง สารละลาย</div>
+      <h1>เลือกชุดข้อสอบ</h1>
+      <p>เลือกชุดข้อสอบที่ต้องการทำ</p>
     </div>
-    <div class="instruction-box"><strong>คำชี้แจง:</strong> แบบทดสอบฉบับนี้เป็นแบบปรนัย 4 ตัวเลือก จำนวน 60 ข้อ ข้อละ 1 คะแนน ให้นักเรียนเลือกตอบคำถามที่ถูกต้องที่สุดเพียงข้อเดียว</div>
-    <div class="waves" aria-hidden="true">
-      <svg viewBox="0 0 1200 64" preserveAspectRatio="none"><path d="M0 32 Q150 0 300 32 T600 32 T900 32 T1200 32 V64 H0Z" fill="#0f766e"/></svg>
-      <svg viewBox="0 0 1200 64" preserveAspectRatio="none"><path d="M0 40 Q150 12 300 40 T600 40 T900 40 T1200 40 V64 H0Z" fill="#0f766e"/></svg>
-    </div>
+    <div class="exam-grid" id="examGrid"></div>
   </section>
 
-  <section class="viewer-wrap" aria-label="หน้าแบบทดสอบ">
-    <div class="stage" id="stage"><div id="view" style="display:contents"><div class="skel"></div></div><div class="zoombar" id="zoombar" role="toolbar" aria-label="ย่อขยาย"><button id="zOut" aria-label="ย่อ">−</button><span id="zVal">100%</span><button id="zIn" aria-label="ขยาย">+</button><button id="zReset" class="rs">รีเซ็ต</button><i class="sep"></i><button id="zExit" class="rs ex" aria-label="ออกจากเต็มจอ">✕ ออก</button></div></div>
-    <div class="progress" aria-hidden="true"><i id="bar"></i></div>
-    <div class="controls">
-      <div class="pos"><b id="label">หน้า -</b><span id="count"></span></div>
-      <div class="nav">
-        <button class="b-soft" id="prev">ก่อนหน้า</button>
-        <button class="b-primary" id="next">ถัดไป</button>
-        <button class="b-soft" id="fs">เต็มจอ</button>
+  <!-- หน้าชุดข้อสอบ -->
+  <div id="examView" hidden>
+    <section class="hero-card">
+      <div class="bubbles" id="bubbles" aria-hidden="true"></div>
+      <svg class="beaker" viewBox="0 0 120 150" aria-hidden="true"><defs><linearGradient id="lq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs><path d="M30 14h60M38 14v34L14 120a14 14 0 0 0 13 20h66a14 14 0 0 0 13-20L82 48V14" fill="#fff" fill-opacity=".6" stroke="#0f766e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 96q18-10 36 0t36 0l10 24a10 10 0 0 1-9 14H29a10 10 0 0 1-9-14z" fill="url(#lq)" opacity=".85"/><circle cx="50" cy="84" r="4" fill="#5eead4"/><circle cx="70" cy="72" r="3" fill="#99f6e4"/><circle cx="62" cy="58" r="2.5" fill="#5eead4"/></svg>
+      <div class="pill"><i></i> <span id="hPill"></span></div>
+      <h1 id="hTitle"></h1>
+      <div class="hero-sub" id="hSub"></div>
+      <div class="meta-chips" id="hChips"></div>
+      <div class="instruction-box" id="hInstr"></div>
+      <div class="waves" aria-hidden="true">
+        <svg viewBox="0 0 1200 64" preserveAspectRatio="none"><path d="M0 32 Q150 0 300 32 T600 32 T900 32 T1200 32 V64 H0Z" fill="#0f766e"/></svg>
+        <svg viewBox="0 0 1200 64" preserveAspectRatio="none"><path d="M0 40 Q150 12 300 40 T600 40 T900 40 T1200 40 V64 H0Z" fill="#0f766e"/></svg>
       </div>
-    </div>
-    <div class="thumbs" id="thumbs"></div>
-  </section>
+    </section>
 
-  <section class="teacher" id="teacher">
-    <div class="teacher-head">
-      <h2>จัดการหน้าแบบทดสอบ</h2>
-      <span class="tag">อัปโหลดได้หลายไฟล์พร้อมกัน</span>
-    </div>
-    <div class="up">
-      <div>
-        <label for="tTitle">ชื่อหน้า / คำนำหน้า (เว้นว่างได้ ใช้เก็บในระบบเท่านั้น)</label>
-        <input type="text" id="tTitle" placeholder="เช่น หน้า หรือ ข้อ 1-5">
+    <section class="viewer-wrap" aria-label="หน้าแบบทดสอบ">
+      <div class="stage" id="stage"><div id="view" style="display:contents"><div class="skel"></div></div><div class="zoombar" id="zoombar" role="toolbar" aria-label="ย่อขยาย"><button id="zOut" aria-label="ย่อ">−</button><span id="zVal">100%</span><button id="zIn" aria-label="ขยาย">+</button><button id="zReset" class="rs">รีเซ็ต</button><i class="sep"></i><button id="zExit" class="rs ex" aria-label="ออกจากเต็มจอ">✕ ออก</button></div></div>
+      <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+      <div class="controls">
+        <div class="pos"><b id="label">หน้า -</b><span id="count"></span></div>
+        <div class="nav">
+          <button class="b-soft" id="prev">ก่อนหน้า</button>
+          <button class="b-primary" id="next">ถัดไป</button>
+          <button class="b-soft" id="fs">เต็มจอ</button>
+        </div>
       </div>
-      <div>
-        <label for="tFile">เลือกรูปภาพแนวตั้ง (JPG / PNG)</label>
-        <input type="file" id="tFile" accept="image/*" multiple>
+      <div class="thumbs" id="thumbs"></div>
+    </section>
+
+    <section class="teacher" id="teacher">
+      <div class="teacher-head">
+        <h2>จัดการหน้าแบบทดสอบ: <span id="tExam"></span></h2>
+        <span class="tag">อัปโหลดได้หลายไฟล์พร้อมกัน</span>
       </div>
-      <button class="b-primary" id="uploadBtn">อัปโหลด</button>
-    </div>
-    <div id="upStatus" class="status" role="status"></div>
-    <div class="list" id="list"></div>
-  </section>
+      <div class="up">
+        <div>
+          <label for="tTitle">ชื่อหน้า / คำนำหน้า (เว้นว่างได้ ใช้เก็บในระบบเท่านั้น)</label>
+          <input type="text" id="tTitle" placeholder="เช่น หน้า หรือ ข้อ 1-5">
+        </div>
+        <div>
+          <label for="tFile">เลือกรูปภาพแนวตั้ง (JPG / PNG)</label>
+          <input type="file" id="tFile" accept="image/*" multiple>
+        </div>
+        <button class="b-primary" id="uploadBtn">อัปโหลด</button>
+      </div>
+      <div id="upStatus" class="status" role="status"></div>
+      <div class="list" id="list"></div>
+    </section>
+  </div>
 </main>
 
 <div class="backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -224,14 +252,38 @@ header{padding-left:16px;padding-right:16px}.brand small{display:none}}
 </div>
 
 <script>
-const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyeEQfuxABzCGfOiY62d1TYsObph-AusRhLfvcbjppYsKrngDmn1DGaNmrJMR95mJxt/exec';
-const CACHE_KEY = 'solution-exam-slides-v1';
+const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxjeAKtFN5Mmin8LAjs1qRS3My9mhb4GMJnvros98UhJOnPG3oV4nckyNexZph-Y7xk/exec';
 
+/* ===== รายการชุดข้อสอบ (id ต้องตรงกับ VALID_EXAMS ใน Code.gs) ===== */
+const EXAMS = [
+  {
+    id: 'analysis',
+    pill: 'แบบทดสอบออนไลน์ เคมี ม.4',
+    title: 'แบบทดสอบวัดการคิดวิเคราะห์',
+    sub: 'เรื่อง สารละลาย ระดับชั้นมัธยมศึกษาปีที่ 4',
+    chips: [['รูปแบบ', 'ปรนัย 4 ตัวเลือก'], ['จำนวน', '60 ข้อ'], ['คะแนนเต็ม', '60 คะแนน (ข้อละ 1 คะแนน)']],
+    instr: '<strong>คำชี้แจง:</strong> แบบทดสอบฉบับนี้เป็นแบบปรนัย 4 ตัวเลือก จำนวน 60 ข้อ ข้อละ 1 คะแนน ให้นักเรียนเลือกตอบคำถามที่ถูกต้องที่สุดเพียงข้อเดียว'
+  },
+  {
+    id: 'reasoning',
+    pill: 'แบบทดสอบออนไลน์ เคมี ม.4',
+    title: 'แบบทดสอบวัดการให้เหตุผลเชิงวิทยาศาสตร์',
+    sub: 'เรื่อง สารละลาย ระดับชั้นมัธยมศึกษาปีที่ 4',
+    chips: [['รูปแบบ', 'ปรนัย 4 ตัวเลือก สองลำดับชั้น'], ['จำนวน', '42 ข้อ'], ['คะแนนเต็ม', '42 คะแนน (ข้อละ 1 คะแนน)']],
+    instr: '<strong>คำชี้แจง:</strong> แบบทดสอบฉบับนี้เป็นแบบปรนัย 4 ตัวเลือก จำนวน 42 ข้อ ข้อละ 1 คะแนน โดยเป็นแบบทดสอบตัวเลือกสองลำดับชั้น ภายใน 1 ข้อ ประกอบด้วยข้อคำถาม 2 ส่วน<br>' +
+           'ส่วนที่ 1 เป็นการเลือกคำตอบจาก 4 ตัวเลือก คือ ก ข ค และ ง<br>' +
+           'ส่วนที่ 2 เป็นการเลือกเหตุผลที่เลือกคำตอบในส่วนแรก<br>' +
+           'ให้นักเรียนเลือกคำตอบที่ถูกต้องที่สุดเพียงคำตอบเดียว<br><br>' +
+           'ให้นักเรียนอ่านข้อมูลจากสถานการณ์ที่ 1 แล้วตอบคำถามข้อที่ 1-7'
+  }
+];
+
+const CACHE_PREFIX = 'solution-exam-slides-v2:';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mq = matchMedia('(max-width:720px)');
 
-let slides = [], idx = 0, password = null, busy = false, dir = 0;
+let cur = null, slides = [], idx = 0, password = null, busy = false, dir = 0;
 const perView = () => mq.matches ? 1 : 2;
 
 // ฟองอากาศในส่วนหัว
@@ -244,8 +296,8 @@ const perView = () => mq.matches ? 1 : 2;
   el.innerHTML = h;
 })();
 
-function readCache(){ try { return JSON.parse(sessionStorage.getItem(CACHE_KEY)); } catch { return null; } }
-function writeCache(d){ try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch {} }
+function readCache(id){ try { return JSON.parse(sessionStorage.getItem(CACHE_PREFIX + id)); } catch { return null; } }
+function writeCache(id, d){ try { sessionStorage.setItem(CACHE_PREFIX + id, JSON.stringify(d)); } catch {} }
 
 async function api(payload){
   const res = await fetch(GAS_API_URL, {
@@ -256,18 +308,71 @@ async function api(payload){
   return res.json();
 }
 
+/* ===== หน้าเลือกชุดข้อสอบ ===== */
+function renderHome(){
+  $('examGrid').innerHTML = EXAMS.map((e, i) => `
+    <button class="exam-card" data-exam="${esc(e.id)}">
+      <span class="no">${i + 1}</span>
+      <h2>${esc(e.title)}</h2>
+      <div class="s">${esc(e.sub)}</div>
+      <div class="chips">${e.chips.slice(0, 2).map(c => `<span class="chip">${esc(c[0])} <strong>${esc(c[1])}</strong></span>`).join('')}</div>
+      <span class="go">เริ่มทำข้อสอบ</span>
+    </button>`).join('');
+}
+
+function showHome(){
+  if (isFS()) exitFS();
+  cur = null; slides = []; idx = 0;
+  $('examView').hidden = true; $('home').hidden = false;
+  $('homeBtn').hidden = $('refreshBtn').hidden = true;
+  document.title = 'ชุดข้อสอบ เคมี ม.4 เรื่อง สารละลาย';
+  scrollTo(0, 0);
+}
+
+function openExam(id){
+  const e = EXAMS.find(x => x.id === id);
+  if (!e) return showHome();
+  if (isFS()) exitFS();
+  cur = e; slides = []; idx = 0; dir = 0; zoom = 1;
+  $('hPill').textContent = e.pill;
+  $('hTitle').textContent = e.title;
+  $('hSub').textContent = e.sub;
+  $('hChips').innerHTML = e.chips.map(c => `<span class="chip">${esc(c[0])} <strong>${esc(c[1])}</strong></span>`).join('');
+  $('hInstr').innerHTML = e.instr;
+  $('tExam').textContent = e.title;
+  $('thumbs').innerHTML = '';
+  $('view').innerHTML = '<div class="skel"></div>';
+  $('label').textContent = 'หน้า -'; $('count').textContent = ''; $('bar').style.width = '0';
+  $('prev').disabled = $('next').disabled = true;
+  $('list').innerHTML = ''; status('');
+  $('home').hidden = true; $('examView').hidden = false;
+  $('homeBtn').hidden = $('refreshBtn').hidden = false;
+  document.title = e.title + ' | เคมี ม.4';
+  scrollTo(0, 0);
+  loadSlides();
+}
+
+function route(){
+  const id = location.hash.slice(1);
+  if (id) openExam(id); else showHome();
+}
+
+/* ===== โหลดหน้าข้อสอบของชุดที่เลือก ===== */
 async function loadSlides(){
-  const cached = readCache();
+  if (!cur) return;
+  const my = cur.id;
+  const cached = readCache(my);
   if (cached && !slides.length) { slides = cached; render(); }
   try {
-    const res = await fetch(GAS_API_URL);
+    const res = await fetch(GAS_API_URL + '?exam=' + encodeURIComponent(my));
     const r = await res.json();
     if (r.status !== 'success') throw new Error(r.message || 'unknown');
+    if (!cur || cur.id !== my) return;           // ผู้ใช้เปลี่ยนชุดไปแล้ว
     slides = r.data || [];
-    writeCache(slides);
+    writeCache(my, slides);
     clamp(); render(); renderList();
   } catch (e) {
-    if (!slides.length) $('view').innerHTML = '<div class="empty">เชื่อมต่อไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดรีเฟรช</div>';
+    if (cur && cur.id === my && !slides.length) $('view').innerHTML = '<div class="empty">เชื่อมต่อไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดรีเฟรช</div>';
   }
 }
 
@@ -289,7 +394,7 @@ function render(){
   const n = perView();
   const stage = $('view');
   if (!slides.length){
-    stage.innerHTML = '<div class="empty">ยังไม่มีหน้าแบบทดสอบในระบบ</div>';
+    stage.innerHTML = cur ? '<div class="empty">ยังไม่มีหน้าแบบทดสอบในชุดนี้</div>' : '';
     $('label').textContent = 'หน้า -'; $('count').textContent = '';
     $('thumbs').innerHTML = ''; $('bar').style.width = '0';
     $('prev').disabled = $('next').disabled = true; return;
@@ -313,7 +418,9 @@ function render(){
 
 function renderThumbs(n){
   const el = $('thumbs');
-  if (el.childElementCount !== slides.length){
+  const sig = slides.map(s => s.id).join('|');
+  if (el.dataset.sig !== sig){
+    el.dataset.sig = sig;
     el.innerHTML = slides.map((s,i) =>
       `<button class="thumb" data-i="${i}" aria-label="ไปหน้า ${i+1}"><img src="${esc(s.image_url)}" alt="" loading="lazy" decoding="async"></button>`).join('');
   }
@@ -372,7 +479,8 @@ async function compress(file){
 }
 
 async function upload(){
-  if (busy) return;
+  if (busy || !cur) return;
+  const examId = cur.id;
   const baseTitle = $('tTitle').value.trim();
   const files = Array.from($('tFile').files).sort((a, b) =>
     a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
@@ -382,7 +490,7 @@ async function upload(){
   busy = true;
   $('uploadBtn').disabled = true;
   let successCount = 0;
-  let failedFiles = [];
+  const failedFiles = [];
 
   for (let i = 0; i < files.length; i++) {
     const file = files[i];
@@ -395,7 +503,7 @@ async function upload(){
     try {
       const base64 = await compress(file);
       const r = await api({
-        action: 'upload', password, title,
+        action: 'upload', password, exam: examId, title,
         fileName: cleanName + '.jpg', mimeType: 'image/jpeg',
         imageBase64: base64, data: base64
       });
@@ -408,7 +516,7 @@ async function upload(){
 
   $('tTitle').value = '';
   $('tFile').value = '';
-  await loadSlides();
+  if (cur && cur.id === examId) await loadSlides();
 
   if (failedFiles.length === 0) status(`อัปโหลดสำเร็จทั้งหมด ${successCount} รูป`, 'ok');
   else status(`สำเร็จ ${successCount}/${files.length} รูป (ล้มเหลว: ${failedFiles.join(' | ')})`, 'err');
@@ -418,9 +526,9 @@ async function upload(){
 }
 
 async function del(id){
-  if (!confirm('ลบหน้านี้ใช่หรือไม่?')) return;
+  if (!cur || !confirm('ลบหน้านี้ใช่หรือไม่?')) return;
   try {
-    const r = await api({ action:'delete', password, id });
+    const r = await api({ action:'delete', password, exam: cur.id, id });
     if (r.status !== 'success') throw new Error(r.message);
     await loadSlides();
   } catch (e) { status('ลบไม่สำเร็จ: ' + (e.message || ''), 'err'); }
@@ -439,6 +547,8 @@ async function login(){
   $('okLogin').disabled = false;
 }
 
+$('examGrid').addEventListener('click', e => { const c = e.target.closest('[data-exam]'); if (c) location.hash = c.dataset.exam; });
+$('homeBtn').onclick = () => { history.pushState('', document.title, location.pathname + location.search); route(); };
 $('refreshBtn').onclick = loadSlides;
 $('prev').onclick = () => go(-1);
 $('next').onclick = () => go(1);
@@ -452,6 +562,7 @@ $('modal').addEventListener('click', e => { if (e.target === $('modal')) closeMo
 $('stage').addEventListener('click', e => { if (e.target.closest('#zoombar')) return; const p = e.target.closest('[data-go]'); if (p) go(+p.dataset.go); });
 $('thumbs').addEventListener('click', e => { const t = e.target.closest('.thumb'); if (t){ const i = +t.dataset.i; dir = i >= idx ? 1 : -1; idx = i; render(); } });
 $('list').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) del(b.dataset.del); });
+
 let zoom = 1;
 function setZoom(z){
   zoom = Math.max(1, Math.min(3, Math.round(z * 100) / 100));
@@ -493,8 +604,8 @@ addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if (isFS() && (e.key === '+' || e.key === '=')) setZoom(zoom + .25);
   if (isFS() && (e.key === '-' || e.key === '_')) setZoom(zoom - .25);
-  if (e.key === 'ArrowRight') go(1);
-  if (e.key === 'ArrowLeft') go(-1);
+  if (cur && e.key === 'ArrowRight') go(1);
+  if (cur && e.key === 'ArrowLeft') go(-1);
   if (e.key === 'Escape'){ closeModal(); if (isFS()) exitFS(); }
 });
 
@@ -507,7 +618,9 @@ $('stage').addEventListener('touchend', e => {
 }, { passive:true });
 
 mq.addEventListener('change', render);
-loadSlides();
+addEventListener('hashchange', route);
+renderHome();
+route();
 </script>
 </body>
 </html>
