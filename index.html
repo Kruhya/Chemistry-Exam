@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--teal:#0f766e;--teal2:#14b8a6;--soft:#ecfdf9;--ink:#0b1b1a;--sub:#5b6b69;--line:#e4eceb;--bg:#f6f8f8;--card:#fff;--danger:#dc2626;
 --font:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif;--serif:var(--font)}
@@ -73,10 +74,9 @@ main{max-width:1040px;width:100%;margin:0 auto;padding:28px 16px 60px;flex:1}
 .exam-card .no{width:42px;height:42px;border-radius:14px;background:var(--soft);color:var(--teal);font-weight:600;display:flex;align-items:center;justify-content:center;border:1px solid #99f6e4}
 .exam-card h2{font-size:1.3rem;font-weight:600;line-height:1.35}
 .exam-card .s{color:var(--sub);font-size:.94rem}
-.exam-card .chips{display:flex;gap:8px;flex-wrap:wrap}
+.exam-card .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .exam-card .go{align-self:center;margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:180px;padding:9px 26px;border:1.5px solid var(--teal);border-radius:999px;background:#fff;color:var(--teal);font-weight:600;font-size:.94rem;transition:background .2s,color .2s}
 .exam-card:hover .go{background:var(--teal);color:#fff}
-.exam-card .chips{margin-bottom:10px}
 /* ===== ตัวอ่านข้อสอบ ===== */
 .viewer-wrap{background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:28px;padding:22px;box-shadow:0 20px 50px rgba(15,118,110,.07)}
 .stage{position:relative;background-color:#eef3f2;background-image:radial-gradient(#cfdcda 1px,transparent 1px);background-size:18px 18px;border-radius:20px;padding:30px;display:flex;justify-content:center;align-items:center;min-height:440px;perspective:1600px;overflow:hidden}
@@ -241,6 +241,8 @@ header{padding-left:16px;padding-right:16px}.brand small{display:none}}
 <div class="backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="modal">
     <h3 id="mTitle">เข้าสู่ระบบสำหรับครู</h3>
+    <label for="em">อีเมล</label>
+    <input type="text" id="em" autocomplete="username" placeholder="teacher@example.com" style="margin-bottom:12px">
     <label for="pw">รหัสผ่าน</label>
     <input type="password" id="pw" autocomplete="current-password">
     <div id="loginErr" class="status err" role="alert"></div>
@@ -252,9 +254,12 @@ header{padding-left:16px;padding-right:16px}.brand small{display:none}}
 </div>
 
 <script>
-const GAS_API_URL = 'https://script.google.com/macros/s/AKfycby8RB3SyDGDsGWyLwWMDpBQ6xBV75bCR5OlJICUhas5CZc5x4ij5jUUSrzXALB5EGcT/exec';
+const SUPABASE_URL = 'https://ulxrdgykkpgomqwxcryx.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_1dH81Hx12Kr9pMEJHxiGqg_qvWjYDDQ';
+const BUCKET = 'exam-slides';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-/* ===== รายการชุดข้อสอบ (id ต้องตรงกับ VALID_EXAMS ใน Code.gs) ===== */
+/* ===== รายการชุดข้อสอบ ===== */
 const EXAMS = [
   {
     id: 'analysis',
@@ -273,17 +278,16 @@ const EXAMS = [
     instr: '<strong>คำชี้แจง:</strong> แบบทดสอบฉบับนี้เป็นแบบปรนัย 4 ตัวเลือก จำนวน 42 ข้อ ข้อละ 1 คะแนน โดยเป็นแบบทดสอบตัวเลือกสองลำดับชั้น ภายใน 1 ข้อ ประกอบด้วยข้อคำถาม 2 ส่วน<br>' +
            'ส่วนที่ 1 เป็นการเลือกคำตอบจาก 4 ตัวเลือก คือ ก ข ค และ ง<br>' +
            'ส่วนที่ 2 เป็นการเลือกเหตุผลที่เลือกคำตอบในส่วนแรก<br>' +
-           'ให้นักเรียนเลือกคำตอบที่ถูกต้องที่สุดเพียงคำตอบเดียว<br><br>' +
-           'ให้นักเรียนอ่านข้อมูลจากสถานการณ์ที่ 1 แล้วตอบคำถามข้อที่ 1-7'
+           'ให้นักเรียนเลือกคำตอบที่ถูกต้องที่สุดเพียงคำตอบเดียว<br><br>' 
   }
 ];
 
-const CACHE_PREFIX = 'solution-exam-slides-v2:';
+const CACHE_PREFIX = 'solution-exam-slides-sb-v1:';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mq = matchMedia('(max-width:720px)');
 
-let cur = null, slides = [], idx = 0, password = null, busy = false, dir = 0;
+let cur = null, slides = [], idx = 0, isTeacher = false, busy = false, dir = 0;
 const perView = () => mq.matches ? 1 : 2;
 
 // ฟองอากาศในส่วนหัว
@@ -298,15 +302,6 @@ const perView = () => mq.matches ? 1 : 2;
 
 function readCache(id){ try { return JSON.parse(sessionStorage.getItem(CACHE_PREFIX + id)); } catch { return null; } }
 function writeCache(id, d){ try { sessionStorage.setItem(CACHE_PREFIX + id, JSON.stringify(d)); } catch {} }
-
-async function api(payload){
-  const res = await fetch(GAS_API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload)
-  });
-  return res.json();
-}
 
 /* ===== หน้าเลือกชุดข้อสอบ ===== */
 function renderHome(){
@@ -357,22 +352,29 @@ function route(){
   if (id) openExam(id); else showHome();
 }
 
-/* ===== โหลดหน้าข้อสอบของชุดที่เลือก ===== */
+/* ===== โหลดหน้าข้อสอบจาก Supabase ===== */
 async function loadSlides(){
   if (!cur) return;
   const my = cur.id;
   const cached = readCache(my);
   if (cached && !slides.length) { slides = cached; render(); }
   try {
-    const res = await fetch(GAS_API_URL + '?exam=' + encodeURIComponent(my));
-    const r = await res.json();
-    if (r.status !== 'success') throw new Error(r.message || 'unknown');
-    if (!cur || cur.id !== my) return;           // ผู้ใช้เปลี่ยนชุดไปแล้ว
-    slides = r.data || [];
+    const { data, error } = await sb
+      .from('slides')
+      .select('id, title, image_url, storage_path, created_at')
+      .eq('exam', my)
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true });
+
+    if (error) throw error;
+    if (!cur || cur.id !== my) return;
+    slides = data || [];
     writeCache(my, slides);
     clamp(); render(); renderList();
   } catch (e) {
-    if (cur && cur.id === my && !slides.length) $('view').innerHTML = '<div class="empty">เชื่อมต่อไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดรีเฟรช</div>';
+    if (cur && cur.id === my && !slides.length) {
+      $('view').innerHTML = '<div class="empty">เชื่อมต่อฐานข้อมูลไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดรีเฟรช</div>';
+    }
   }
 }
 
@@ -448,6 +450,7 @@ function go(d){
 }
 
 function setTeacher(on){
+  isTeacher = on;
   $('teacher').classList.toggle('show', on);
   $('badge').hidden = $('logoutBtn').hidden = !on;
   $('loginBtn').hidden = on;
@@ -455,39 +458,18 @@ function setTeacher(on){
 }
 
 function renderList(){
-  if (!password) return;
+  if (!isTeacher) return;
   $('list').innerHTML = slides.length ? slides.map((s,i) => `
     <div class="item"><div><img src="${esc(s.image_url)}" alt="" loading="lazy"><span>หน้า ${i+1}</span></div>
-    <button class="b-red sm" data-del="${esc(s.id ?? i)}">ลบ</button></div>`).join('')
+    <button class="b-red sm" data-del="${esc(s.id)}">ลบ</button></div>`).join('')
     : '<div class="empty" style="padding:16px;color:var(--sub)">ยังไม่มีหน้า อัปโหลดหน้าแรกได้เลย</div>';
 }
 
 function status(msg, cls=''){ const el = $('upStatus'); el.textContent = msg; el.className = 'status ' + cls; }
 
-// อ่านไฟล์ต้นฉบับเป็น Base64 โดยไม่ย่อขนาดและไม่บีบอัด
-async function readOriginal(file){
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      const dataUrl = String(reader.result || '');
-      const comma = dataUrl.indexOf(',');
-
-      if (comma < 0) {
-        reject(new Error('อ่านไฟล์รูปภาพไม่สำเร็จ'));
-        return;
-      }
-
-      resolve(dataUrl.slice(comma + 1));
-    };
-
-    reader.onerror = () => reject(new Error('ไม่สามารถอ่านไฟล์รูปภาพได้'));
-    reader.readAsDataURL(file);
-  });
-}
-
+/* ===== อัปโหลดขึ้น Supabase Storage และบันทึกข้อมูล ===== */
 async function upload(){
-  if (busy || !cur) return;
+  if (busy || !cur || !isTeacher) return;
   const examId = cur.id;
   const baseTitle = $('tTitle').value.trim();
   const files = Array.from($('tFile').files).sort((a, b) =>
@@ -509,13 +491,26 @@ async function upload(){
 
     status(`กำลังอัปโหลดภาพต้นฉบับ ${i + 1} / ${files.length} (${file.name})...`);
     try {
-      const base64 = await readOriginal(file);
-      const r = await api({
-        action: 'upload', password, exam: examId, title,
-        fileName: file.name, mimeType: file.type || 'application/octet-stream',
-        imageBase64: base64, data: base64
+      const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const path = `${examId}/${Date.now()}_${i}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+      const { error: upErr } = await sb.storage.from(BUCKET).upload(path, file, {
+        contentType: file.type || 'image/png',
+        upsert: false
       });
-      if (r.status !== 'success') throw new Error(r.message);
+      if (upErr) throw upErr;
+
+      const { data: pub } = sb.storage.from(BUCKET).getPublicUrl(path);
+      const { error: dbErr } = await sb.from('slides').insert({
+        exam: examId,
+        title,
+        image_url: pub.publicUrl,
+        storage_path: path
+      });
+      if (dbErr) {
+        await sb.storage.from(BUCKET).remove([path]);
+        throw dbErr;
+      }
       successCount++;
     } catch (e) {
       failedFiles.push(`${file.name}: ${e.message || 'ผิดพลาด'}`);
@@ -533,27 +528,42 @@ async function upload(){
   $('uploadBtn').disabled = false;
 }
 
+/* ===== ลบข้อมูลในฐานข้อมูลและไฟล์ใน Storage ===== */
 async function del(id){
-  if (!cur || !confirm('ลบหน้านี้ใช่หรือไม่?')) return;
+  if (!cur || !isTeacher || !confirm('ลบหน้านี้ใช่หรือไม่?')) return;
   try {
-    const r = await api({ action:'delete', password, exam: cur.id, id });
-    if (r.status !== 'success') throw new Error(r.message);
+    const target = slides.find(s => String(s.id) === String(id));
+    const { error } = await sb.from('slides').delete().eq('id', id);
+    if (error) throw error;
+    if (target?.storage_path) {
+      await sb.storage.from(BUCKET).remove([target.storage_path]);
+    }
     await loadSlides();
-  } catch (e) { status('ลบไม่สำเร็จ: ' + (e.message || ''), 'err'); }
+  } catch (e) {
+    status('ลบไม่สำเร็จ: ' + (e.message || ''), 'err');
+  }
 }
 
-function openModal(){ $('loginErr').textContent=''; $('pw').value=''; $('modal').classList.add('open'); $('pw').focus(); }
+/* ===== ระบบเข้าสู่ระบบครูด้วย Supabase Auth ===== */
+function openModal(){ $('loginErr').textContent=''; $('pw').value=''; $('modal').classList.add('open'); $('em').focus(); }
 function closeModal(){ $('modal').classList.remove('open'); }
 async function login(){
-  const pw = $('pw').value; if (!pw) return;
+  const email = $('em').value.trim();
+  const pw = $('pw').value;
+  if (!email || !pw) return;
   $('okLogin').disabled = true; $('loginErr').textContent = '';
   try {
-    const r = await api({ action:'login', password: pw });
-    if (r.status !== 'success') throw new Error();
-    password = pw; closeModal(); setTeacher(true);
-  } catch { $('loginErr').textContent = 'รหัสผ่านไม่ถูกต้อง หรือเชื่อมต่อไม่ได้'; }
+    const { error } = await sb.auth.signInWithPassword({ email, password: pw });
+    if (error) throw error;
+    closeModal();
+  } catch {
+    $('loginErr').textContent = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+  }
   $('okLogin').disabled = false;
 }
+
+sb.auth.getSession().then(({ data }) => setTeacher(!!data.session));
+sb.auth.onAuthStateChange((_event, session) => setTeacher(!!session));
 
 $('examGrid').addEventListener('click', e => { const c = e.target.closest('[data-exam]'); if (c) location.hash = c.dataset.exam; });
 $('homeBtn').onclick = () => { history.pushState('', document.title, location.pathname + location.search); route(); };
@@ -563,8 +573,9 @@ $('next').onclick = () => go(1);
 $('loginBtn').onclick = openModal;
 $('cancelLogin').onclick = closeModal;
 $('okLogin').onclick = login;
-$('logoutBtn').onclick = () => { password = null; setTeacher(false); };
+$('logoutBtn').onclick = async () => { await sb.auth.signOut(); };
 $('uploadBtn').onclick = upload;
+$('em').addEventListener('keydown', e => { if (e.key === 'Enter') $('pw').focus(); });
 $('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
 $('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
 $('stage').addEventListener('click', e => { if (e.target.closest('#zoombar')) return; const p = e.target.closest('[data-go]'); if (p) go(+p.dataset.go); });
@@ -596,7 +607,7 @@ async function enterFS(){
   if (req){
     try { await req.call(st); pseudo = false; setZoom(1); return; } catch {}
   }
-  pseudo = true; setZoom(1);   // อุปกรณ์ที่ไม่รองรับ (เช่น iPhone) ใช้โหมดเต็มหน้าจอจำลอง
+  pseudo = true; setZoom(1);
 }
 function exitFS(){
   pseudo = false;
