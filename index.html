@@ -86,12 +86,12 @@ main{max-width:1040px;width:100%;margin:0 auto;padding:28px 16px 60px;flex:1}
 .spread.back{animation:flipB .55s cubic-bezier(.3,.7,.2,1)}
 @keyframes flipF{from{opacity:0;transform:rotateY(-22deg) translateX(40px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes flipB{from{opacity:0;transform:rotateY(22deg) translateX(-40px) scale(.96)}to{opacity:1;transform:none}}
-.page{aspect-ratio:3/4;display:flex;flex-direction:column;padding:10px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;min-width:0;background:#fff}
+.page{aspect-ratio:3/4;display:flex;flex-direction:column;padding:10px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;min-width:0;background:#fff}
 .page.l{border-right:1px solid var(--line);box-shadow:inset -16px 0 20px -16px rgba(0,0,0,.2)}
 .page.r{box-shadow:inset 16px 0 20px -16px rgba(0,0,0,.2)}
 .spread.single .page{box-shadow:none}
 .img-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#f6f8f8;border-radius:6px;overflow:hidden}
-.img-wrap img{max-width:100%;max-height:100%;object-fit:contain;opacity:0;transition:opacity .35s}
+.img-wrap img{max-width:100%;max-height:100%;object-fit:contain;opacity:0;transition:opacity .35s;-webkit-user-drag:none}
 .img-wrap img.ok{opacity:1}
 .foot{display:flex;justify-content:center;margin-top:6px;font-size:.76rem;color:var(--sub);font-weight:500}
 .blank{flex:1;display:flex;align-items:center;justify-content:center;color:var(--sub)}
@@ -147,6 +147,10 @@ body.noscroll header{display:none}
 .zoombar .ex{color:var(--danger)}
 .zoombar .ex:hover:not(:disabled){background:#fef2f2;color:var(--danger)}
 .zoombar span{min-width:52px;text-align:center;font-weight:600;font-size:.88rem}
+/* ===== รองรับ iPad: pinch-zoom + เต็มจอแบบ CSS ===== */
+.stage{touch-action:pan-y}
+.stage.pfs{touch-action:pan-x pan-y;overscroll-behavior:contain}
+body.noscroll .viewer-wrap{backdrop-filter:none;-webkit-backdrop-filter:none;transform:none}
 @media(max-width:720px){
 main{padding-top:18px}
 .hero-card{padding:28px 22px 66px}.hero-card h1{font-size:1.65rem}.beaker{display:none}
@@ -278,7 +282,7 @@ const EXAMS = [
     instr: '<strong>คำชี้แจง:</strong> แบบทดสอบฉบับนี้เป็นแบบปรนัย 4 ตัวเลือก จำนวน 14 ข้อ ข้อละ 1 คะแนน โดยเป็นแบบทดสอบตัวเลือกสองลำดับชั้น ภายใน 1 ข้อ ประกอบด้วยข้อคำถาม 2 ส่วน<br>' +
            'ส่วนที่ 1 เป็นการเลือกคำตอบจาก 4 ตัวเลือก คือ ก ข ค และ ง<br>' +
            'ส่วนที่ 2 เป็นการเลือกเหตุผลที่เลือกคำตอบในส่วนแรก<br>' +
-           'ให้นักเรียนเลือกคำตอบที่ถูกต้องที่สุดเพียงคำตอบเดียว<br><br>' 
+           'ให้นักเรียนเลือกคำตอบที่ถูกต้องที่สุดเพียงคำตอบเดียว<br><br>'
   }
 ];
 
@@ -387,7 +391,7 @@ function clamp(){
 function pageHtml(s, side, num){
   if (!s) return `<div class="page ${side}" data-go="${side==='l'?-1:1}"><div class="blank">สิ้นสุดแบบทดสอบ</div></div>`;
   return `<div class="page ${side}" data-go="${side==='l'?-1:1}">
-    <div class="img-wrap"><img src="${esc(s.image_url)}" alt="หน้า ${num}" decoding="async" ${num>2?'loading="lazy"':''} onload="this.classList.add('ok')" onerror="this.alt='โหลดรูปไม่สำเร็จ'"></div>
+    <div class="img-wrap"><img src="${esc(s.image_url)}" alt="หน้า ${num}" decoding="async" draggable="false" ${num>2?'loading="lazy"':''} onload="this.classList.add('ok')" onerror="this.alt='โหลดรูปไม่สำเร็จ'"></div>
     <div class="foot">${num}</div>
   </div>`;
 }
@@ -578,62 +582,116 @@ $('uploadBtn').onclick = upload;
 $('em').addEventListener('keydown', e => { if (e.key === 'Enter') $('pw').focus(); });
 $('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
 $('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
-$('stage').addEventListener('click', e => { if (e.target.closest('#zoombar')) return; const p = e.target.closest('[data-go]'); if (p) go(+p.dataset.go); });
 $('thumbs').addEventListener('click', e => { const t = e.target.closest('.thumb'); if (t){ const i = +t.dataset.i; dir = i >= idx ? 1 : -1; idx = i; render(); } });
 $('list').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) del(b.dataset.del); });
 
-let zoom = 1;
-function setZoom(z){
-  zoom = Math.max(1, Math.min(3, Math.round(z * 100) / 100));
-  $('stage').style.setProperty('--z', zoom);
+/* ===== ซูม + เต็มจอ (รองรับ iPad) ===== */
+let zoom = 1, lastPinch = 0;
+const MAXZ = 4;
+const isFS = () => $('stage').classList.contains('pfs');
+
+function setZoom(z, cx, cy){
+  const st = $('stage');
+  const nz = Math.max(1, Math.min(MAXZ, Math.round(z * 100) / 100));
+  let fx = 0, fy = 0, r = null;
+  if (isFS()){
+    r = st.getBoundingClientRect();
+    if (cx == null){ cx = r.left + r.width / 2; cy = r.top + r.height / 2; }
+    fx = (st.scrollLeft + cx - r.left) / st.scrollWidth;
+    fy = (st.scrollTop + cy - r.top) / st.scrollHeight;
+  }
+  zoom = nz;
+  st.style.setProperty('--z', zoom);
+  if (r){
+    st.scrollLeft = fx * st.scrollWidth - (cx - r.left);
+    st.scrollTop  = fy * st.scrollHeight - (cy - r.top);
+  }
   $('zVal').textContent = Math.round(zoom * 100) + '%';
-  $('zOut').disabled = zoom <= 1; $('zIn').disabled = zoom >= 3; $('zReset').disabled = zoom === 1;
+  $('zOut').disabled = zoom <= 1; $('zIn').disabled = zoom >= MAXZ; $('zReset').disabled = zoom === 1;
 }
-$('zIn').onclick = e => { e.stopPropagation(); setZoom(zoom + .25); };
-$('zOut').onclick = e => { e.stopPropagation(); setZoom(zoom - .25); };
+$('zIn').onclick = e => { e.stopPropagation(); setZoom(zoom + .5); };
+$('zOut').onclick = e => { e.stopPropagation(); setZoom(zoom - .5); };
 $('zReset').onclick = e => { e.stopPropagation(); setZoom(1); };
 $('zExit').onclick = e => { e.stopPropagation(); exitFS(); };
 $('zoombar').addEventListener('click', e => e.stopPropagation());
-let pseudo = false;
-const nativeFS = () => document.fullscreenElement || document.webkitFullscreenElement;
-const isFS = () => $('stage').classList.contains('pfs');
-function syncFS(){
-  if (!nativeFS() && !pseudo){ $('stage').classList.remove('pfs'); document.body.classList.remove('noscroll'); }
+
+/* เต็มจอแบบ CSS (ใช้ได้ทั้ง iPad / iPhone / คอม) */
+function enterFS(){
+  $('stage').classList.add('pfs');
+  document.body.classList.add('noscroll');
   setZoom(1);
 }
-async function enterFS(){
-  const st = $('stage'), req = st.requestFullscreen || st.webkitRequestFullscreen;
-  st.classList.add('pfs'); document.body.classList.add('noscroll');
-  if (req){
-    try { await req.call(st); pseudo = false; setZoom(1); return; } catch {}
-  }
-  pseudo = true; setZoom(1);
-}
 function exitFS(){
-  pseudo = false;
-  if (nativeFS()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-  syncFS();
+  $('stage').classList.remove('pfs');
+  document.body.classList.remove('noscroll');
+  setZoom(1);
 }
-document.addEventListener('fullscreenchange', syncFS);
-document.addEventListener('webkitfullscreenchange', syncFS);
 setZoom(1);
 $('fs').onclick = () => isFS() ? exitFS() : enterFS();
 
+/* ===== Pinch to zoom ด้วยสองนิ้ว ===== */
+let pd = 0, pz = 1;
+const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+const mid  = t => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+const stageEl = $('stage');
+
+stageEl.addEventListener('touchstart', e => {
+  if (e.touches.length === 2){ pd = dist(e.touches); pz = zoom; lastPinch = Date.now(); }
+}, { passive: true });
+
+stageEl.addEventListener('touchmove', e => {
+  if (e.touches.length !== 2 || !pd) return;
+  e.preventDefault();
+  lastPinch = Date.now();
+  const d = dist(e.touches), [cx, cy] = mid(e.touches);
+  if (!isFS()){
+    // กางนิ้วตอนยังไม่เต็มจอ → เข้าโหมดเต็มจอแล้วซูมต่อทันที
+    if (d / pd > 1.15){ enterFS(); pd = d; pz = 1; }
+    return;
+  }
+  setZoom(pz * d / pd, cx, cy);
+}, { passive: false });
+
+const endPinch = e => { if (e.touches.length < 2){ if (pd) lastPinch = Date.now(); pd = 0; } };
+stageEl.addEventListener('touchend', endPinch, { passive: true });
+stageEl.addEventListener('touchcancel', endPinch, { passive: true });
+
+// กัน Safari ซูมทั้งหน้าเว็บ
+['gesturestart', 'gesturechange', 'gestureend'].forEach(ev =>
+  stageEl.addEventListener(ev, e => e.preventDefault()));
+
+// ทัชแพด / เมาส์: Ctrl + ล้อเลื่อน เพื่อซูม
+stageEl.addEventListener('wheel', e => {
+  if (!isFS() || !e.ctrlKey) return;
+  e.preventDefault();
+  setZoom(zoom * (e.deltaY < 0 ? 1.08 : 0.92), e.clientX, e.clientY);
+}, { passive: false });
+
+/* แตะหน้าเพื่อพลิก (ไม่พลิกตอนกำลังซูม/เลื่อนดู) */
+$('stage').addEventListener('click', e => {
+  if (e.target.closest('#zoombar')) return;
+  if (zoom > 1 || Date.now() - lastPinch < 500) return;
+  const p = e.target.closest('[data-go]'); if (p) go(+p.dataset.go);
+});
+
 addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
-  if (isFS() && (e.key === '+' || e.key === '=')) setZoom(zoom + .25);
-  if (isFS() && (e.key === '-' || e.key === '_')) setZoom(zoom - .25);
+  if (isFS() && (e.key === '+' || e.key === '=')) setZoom(zoom + .5);
+  if (isFS() && (e.key === '-' || e.key === '_')) setZoom(zoom - .5);
   if (cur && e.key === 'ArrowRight') go(1);
   if (cur && e.key === 'ArrowLeft') go(-1);
   if (e.key === 'Escape'){ closeModal(); if (isFS()) exitFS(); }
 });
 
+/* ปัดซ้าย/ขวาด้วยนิ้วเดียวเพื่อพลิกหน้า */
 let sx = null;
-$('stage').addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive:true });
+$('stage').addEventListener('touchstart', e => {
+  sx = e.touches.length === 1 ? e.touches[0].clientX : null;
+}, { passive:true });
 $('stage').addEventListener('touchend', e => {
   if (sx === null) return;
   const dx = e.changedTouches[0].clientX - sx; sx = null;
-  if (zoom === 1 && Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+  if (zoom === 1 && Date.now() - lastPinch > 500 && Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
 }, { passive:true });
 
 mq.addEventListener('change', render);
